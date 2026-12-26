@@ -214,10 +214,20 @@ export class DragEngine extends CoordinatesEngine<'drag'> {
     const state = this.state
     const config = this.config
 
-    if (!state._active || !state._pointerActive) return
+    if (!state._pointerActive) return
 
     const id = pointerId(event)
     if (state._pointerId !== undefined && id !== state._pointerId) return
+
+    if (!state._active) {
+      if (config.preventScrollAxis && !state._preventScroll) {
+        state._pointerActive = false
+        this.setActive()
+        this.pointerClean()
+        super.clean()
+      }
+      return
+    }
 
     this.state._pointerActive = false
     this.setActive()
